@@ -73,3 +73,13 @@ export function totals(plan: AreaPlan[]) {
 export const REGISTRY_START: Record<string, string | null> = {
   "1-10": null, "11-50": "1 de enero de 2030", "51-250": "1 de enero de 2029", "251+": "1 de mayo de 2027",
 };
+
+/** La IA puede exagerar: descarta áreas sin exceso y limita las horas a lo que realmente sobra en cada una. */
+export function capActions<T extends { area: string; horas: number }>(actions: T[], plan: AreaPlan[]): T[] {
+  const left = new Map(plan.filter((a) => a.excess > 0).map((a) => [a.area, a.excess]));
+  return actions.filter((a) => left.has(a.area)).map((a) => {
+    const horas = Math.min(a.horas, left.get(a.area)!);
+    left.set(a.area, left.get(a.area)! - horas);
+    return { ...a, horas };
+  });
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthlyOvertimeCost, planByArea, splitWeek } from "./jornada";
+import { capActions, monthlyOvertimeCost, planByArea, splitWeek } from "./jornada";
 import { addDays, buildSessions, monday, registryRows, weekSummary, weekYear, zonedToUtc, type TimeEvent } from "./time";
 
 const tz = "America/Mexico_City";
@@ -46,4 +46,10 @@ describe("registro", () => {
     expect(weekSummary(sessions, "2027-02-01", false).alerts).toContain("Sin día de descanso");
   });
   it("la semana que cruza a 2027 usa 46 h", () => { expect(monday("2026-12-31")).toBe("2026-12-28"); expect(weekYear("2026-12-28")).toBe(2027); });
+});
+
+it("limita las horas que propone la IA al exceso real de cada área", () => {
+  const p = (id: string, area: string, weekly_hours: number) => ({ id, area, weekly_hours, monthly_salary: 1, shift: "diurna" as const });
+  const plan = planByArea([p("1", "Planta", 50), p("2", "TI", 40)], 2027);
+  expect(capActions([{ area: "Planta", horas: 3 }, { area: "Planta", horas: 9 }, { area: "TI", horas: 6 }], plan)).toEqual([{ area: "Planta", horas: 3 }, { area: "Planta", horas: 1 }]);
 });
