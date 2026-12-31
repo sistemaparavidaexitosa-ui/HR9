@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --color-canvas: #f7f8fa;
+  --color-card: #ffffff;
+  --color-ink: #12151c;
+  --color-soft: #565d6b;
+  --color-line: #e4e7ec;
+  --color-wash: #eef0f4;
+  --color-brand: #2f54eb;
+  --color-tint: #ebf0ff;
+  --color-double: #d98200;
+  --color-triple: #c4281c;
+  --color-good: #13795b;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out-strong: cubic-bezier(0.77, 0, 0.175, 1);
+  --shadow-card: 0 0 0 1px rgb(18 21 28 / 0.06), 0 1px 2px rgb(18 21 28 / 0.04);
+  --shadow-lift: 0 0 0 1px rgb(18 21 28 / 0.08), 0 12px 32px -8px rgb(18 21 28 / 0.18);
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-canvas text-ink; }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), label, select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  ::selection { background: #cfdaff; }
+}
+
+@utility press {
+  transition: transform 140ms var(--ease-out-strong), background-color 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
+  &:active:not(:disabled) { transform: scale(0.97); }
+}
+@utility card { @apply rounded-2xl bg-card shadow-card; }
+@utility field {
+  @apply h-11 w-full rounded-xl bg-card px-3.5 text-base shadow-[inset_0_0_0_1px_var(--color-line)] placeholder:text-[#7a8190] sm:text-[15px];
+  transition: box-shadow 140ms ease;
+  &:focus { outline: none; box-shadow: inset 0 0 0 2px var(--color-brand); }
+}
+@utility rise {
+  animation: rise 320ms var(--ease-out-strong) backwards;
+}
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+.sheet { animation-duration: 280ms !important; animation-timing-function: var(--ease-out-strong) !important; }
+.sheet::after { display: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+@media print { .no-print { display: none !important; } body { background: #fff; } @page { size: A4 landscape; margin: 12mm; } }
